@@ -1,0 +1,24 @@
+metadata:
+  name: specialist-agent
+  displayName: Specialist Agent
+  description: Routes each question to one specialist agent (capitals, arithmetic, sports, weather, history) and answers with live weather data when relevant.
+  owner: Khalid
+  category: general_assistant
+  version: "1.0.0"
+  apmCode: APM-000   # TODO: replace with your real APM code
+spec:
+  endpoint:
+    url: https://your-deployed-host.example.com/api/llm/chatbot/query   # TODO: replace with the deployed URL
+    authentication:
+      required: false
+  model_id: gpt-5.5   # must match AZURE_FOUNDRY_MODEL
+  framework: langgraph
+  roles:
+    - basic
+  tools:
+    - name: geocode_city
+      description: Look up the coordinates of a city by name using OpenStreetMap Nominatim (read-only).
+      type: read
+    - name: get_current_weather
+      description: Fetch current temperature, feels-like, humidity and conditions for coordinates using Open-Meteo (read-only).
+      type: read
