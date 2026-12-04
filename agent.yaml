@@ -5,13 +5,13 @@ metadata:
   owner: Khalid
   category: general_assistant
   version: "1.0.0"
-  apmCode: APM-000   # TODO: replace with your real APM code
+  apmCode: APM-000
 spec:
   endpoint:
-    url: https://your-deployed-host.example.com/api/llm/chatbot/query   # TODO: replace with the deployed URL
+    url: https://your-deployed-host.example.com/api/llm/chatbot/query
     authentication:
       required: false
-  model_id: gpt-5.5   # must match AZURE_FOUNDRY_MODEL
+  model_id: gpt-4o
   framework: langgraph
   roles:
     - basic
