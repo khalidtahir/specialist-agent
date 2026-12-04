@@ -1,0 +1,26 @@
+# Manifest-only fields (owner, category, apmCode, version, roles, deployed URL) are
+# placeholders for the owner to fill in; they cannot be derived from code.
+apiVersion:
+kind: AgentManifest
+metadata:
+  name: multi-agent
+  displayName: Multi-Agent Application
+  description: Routes a question to one specialist agent (capitals, arithmetic, sports, weather, history).
+  owner: ""        # TODO: supplied by owner
+  category: ""     # TODO: supplied by owner
+  apmCode: ""      # TODO: supplied by owner
+  version: ""      # TODO: supplied by owner
+spec:
+  framework: langgraph
+  model_id: gpt-4o   # must match AZURE_FOUNDRY_MODEL
+  endpoint:
+    url: ""          # TODO: deployed host + /api/llm/chatbot/query
+    authentication:
+      required: false
+  tools:
+    - name: geocode_city
+      description: Resolve a city name to coordinates via Nominatim (OpenStreetMap)
+      type: read
+    - name: get_current_weather
+      description: Fetch current weather for coordinates via Open-Meteo
+      type: read

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-Agent Application</title>
+<style>
+  :root { --bg:#0f172a; --panel:#1e293b; --line:#334155; --fg:#e2e8f0; --muted:#94a3b8; --accent:#38bdf8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px system-ui,sans-serif; background:var(--bg); color:var(--fg); height:100vh; display:flex; }
+  aside { width:280px; background:var(--panel); border-right:1px solid var(--line); padding:16px; overflow:auto; }
+  aside h2 { font-size:13px; text-transform:uppercase; color:var(--muted); letter-spacing:.06em; }
+  .agent { padding:8px 10px; border:1px solid var(--line); border-radius:8px; margin-bottom:8px; }
+  .agent b { color:var(--accent); display:block; } .agent small { color:var(--muted); }
+  .agent.off { opacity:.45; }
+  main { flex:1; display:flex; flex-direction:column; min-width:0; }
+  #log { flex:1; overflow:auto; padding:20px; }
+  .msg { max-width:760px; margin:0 auto 14px; padding:10px 14px; border-radius:10px; white-space:pre-wrap; }
+  .user { background:#0c4a6e; margin-left:auto; } .bot { background:var(--panel); border:1px solid var(--line); }
+  .err { border-color:#ef4444; color:#fecaca; }
+  .meta { font-size:12px; color:var(--muted); margin-top:8px; }
+  details { margin-top:6px; font-size:12px; color:var(--muted); } pre { overflow:auto; }
+  form { display:flex; gap:8px; padding:14px; border-top:1px solid var(--line); background:var(--panel); }
+  input { flex:1; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--bg); color:var(--fg); font:inherit; }
+  button { padding:10px 18px; border:0; border-radius:8px; background:var(--accent); color:#04283a; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  #clear { background:transparent; color:var(--muted); border:1px solid var(--line); }
+  @media (max-width:700px){ aside{display:none} }
+</style>
+</head>
+<body>
+<aside><h2>Agents</h2><div id="agents">Loading...</div></aside>
+<main>
+  <div id="log"></div>
+  <form id="f">
+    <input id="q" placeholder="Ask about capitals, maths, sports, weather, history..." autocomplete="off" autofocus>
+    <button id="send">Send</button>
+    <button id="clear" type="button">Clear</button>
+  </form>
+</main>
+<script>
+const log = document.getElementById('log'), q = document.getElementById('q'), send = document.getElementById('send');
+let history = [];
+
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function add(cls, text) { const m = el('div', 'msg ' + cls, text); log.appendChild(m); log.scrollTop = log.scrollHeight; return m; }
+
+fetch('/api/llm/chatbot/agents').then(r => r.json()).then(d => {
+  const box = document.getElementById('agents'); box.textContent = '';
+  d.agents.forEach(a => {
+    const c = el('div', 'agent' + (a.enabled ? '' : ' off'));
+    c.append(el('b', null, a.name), el('small', null, a.description));
+    box.appendChild(c);
+  });
+}).catch(() => { document.getElementById('agents').textContent = 'Could not load agents'; });
+
+document.getElementById('clear').onclick = () => { history = []; log.textContent = ''; };
+
+document.getElementById('f').onsubmit = async e => {
+  e.preventDefault();
+  const text = q.value.trim(); if (!text) return;
+  q.value = ''; send.disabled = true;
+  add('user', text);
+  const pending = add('bot', 'Thinking...');
+  try {
+    const r = await fetch('/api/llm/chatbot/query', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: text, conversation_history: history }) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const d = await r.json();
+    pending.textContent = d.error ? d.error : d.response;
+    if (d.error) pending.classList.add('err');
+    const tokens = (d.model_calls || []).reduce((n, c) => n + (c.total_tokens || 0), 0);
+    pending.appendChild(el('div', 'meta', 'agent: ' + (d.agent || 'none') + ' | tokens: ' + tokens +
+      ((d.tool_calls?.tool_names || []).length ? ' | tools: ' + d.tool_calls.tool_names.join(', ') : '')));
+    const det = el('details'); det.append(el('summary', null, 'Trace'), el('pre', null, JSON.stringify(d, null, 2)));
+    pending.appendChild(det);
+    if (!d.error) { history.push({ role: 'user', content: text }, { role: 'assistant', content: d.response }); }
+  } catch (err) { pending.textContent = 'Request failed: ' + err.message; pending.classList.add('err'); }
+  send.disabled = false; q.focus(); log.scrollTop = log.scrollHeight;
+};
+</script>
+</body>
+</html>
