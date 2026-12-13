@@ -1,6 +1,6 @@
 ﻿metadata:
-  name: specialist-agent
-  displayName: Specialist Agent
+  name: inquiry-resolution-agent
+  displayName: Inquiry Resolution Agent
   description: Routes each question to one specialist agent (capitals, arithmetic, sports, weather, history) and answers with live weather data when relevant.
   owner: Khalid
   category: general_assistant

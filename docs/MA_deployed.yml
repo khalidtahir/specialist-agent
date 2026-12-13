@@ -3,8 +3,8 @@
 apiVersion:
 kind: AgentManifest
 metadata:
-  name: multi-agent
-  displayName: Multi-Agent Application
+  name: inquiry-resolution-agent
+  displayName: Inquiry Resolution Agent
   description: Routes a question to one specialist agent (capitals, arithmetic, sports, weather, history).
   owner: ""        # TODO: supplied by owner
   category: ""     # TODO: supplied by owner

@@ -1,4 +1,4 @@
-# Multi-Agent Application
+# Inquiry Resolution Agent
 
 FastAPI + LangGraph service that routes a question to one specialist agent
 (`capitals_expert`, `arithmetic_expert`, `sports_expert`, `weather_expert`, `history_expert`)
