@@ -1,7 +1,7 @@
-# Inquiry Resolution Agent
+# Specialist Agent
 
 ## Agent Names
-- `inquiry-resolution-agent` (the application; routes to the specialists below)
+- `specialist-agent` (the application; routes to the specialists below)
 - `capitals_expert`
 - `arithmetic_expert`
 - `sports_expert`
